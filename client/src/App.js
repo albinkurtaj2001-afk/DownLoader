@@ -4,9 +4,24 @@ import './App.css';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001';
 
+const AUDIO_QUALITIES = [
+  { value: '128k', label: '128 kbps', description: 'Standard' },
+  { value: '192k', label: '192 kbps', description: 'High' },
+  { value: '256k', label: '256 kbps', description: 'Very High' },
+  { value: '320k', label: '320 kbps', description: 'Maximum' },
+];
+
+const VIDEO_QUALITIES = [
+  { value: '720', label: '720p', description: 'HD' },
+  { value: '1080', label: '1080p', description: 'Full HD' },
+  { value: 'best', label: 'Best', description: 'Highest available' },
+];
+
 function App() {
   const [url, setUrl] = useState('');
   const [format, setFormat] = useState('mp3');
+  const [audioQuality, setAudioQuality] = useState('320k');
+  const [videoQuality, setVideoQuality] = useState('1080');
   const [loading, setLoading] = useState(false);
   const [videoInfo, setVideoInfo] = useState(null);
   const [error, setError] = useState('');
@@ -43,7 +58,8 @@ function App() {
     setError('');
     setSuccess('Downloading... Please wait!');
 
-    const downloadUrl = `${API_URL}/api/download?url=${encodeURIComponent(url)}&format=${format}`;
+    const quality = format === 'mp3' ? audioQuality : videoQuality;
+    const downloadUrl = `${API_URL}/api/download?url=${encodeURIComponent(url)}&format=${format}&quality=${quality}`;
     console.log('📥 Download URL:', downloadUrl);
 
     try {
@@ -161,6 +177,49 @@ function App() {
               <span>MP4 Video</span>
             </label>
           </div>
+
+          <div className="quality-selector">
+            <span className="quality-label">
+              {format === 'mp3' ? 'Audio Quality' : 'Video Quality'}
+            </span>
+            <div className="quality-options">
+              {format === 'mp3'
+                ? AUDIO_QUALITIES.map((q) => (
+                    <label
+                      key={q.value}
+                      className={`quality-option ${audioQuality === q.value ? 'active' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name="audioQuality"
+                        value={q.value}
+                        checked={audioQuality === q.value}
+                        onChange={(e) => setAudioQuality(e.target.value)}
+                        disabled={loading}
+                      />
+                      <span className="quality-value">{q.label}</span>
+                      <span className="quality-desc">{q.description}</span>
+                    </label>
+                  ))
+                : VIDEO_QUALITIES.map((q) => (
+                    <label
+                      key={q.value}
+                      className={`quality-option ${videoQuality === q.value ? 'active' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name="videoQuality"
+                        value={q.value}
+                        checked={videoQuality === q.value}
+                        onChange={(e) => setVideoQuality(e.target.value)}
+                        disabled={loading}
+                      />
+                      <span className="quality-value">{q.label}</span>
+                      <span className="quality-desc">{q.description}</span>
+                    </label>
+                  ))}
+            </div>
+          </div>
         </div>
 
         {videoInfo && (
@@ -207,7 +266,7 @@ function App() {
         </button>
 
         <div className="footer">
-          <p>💡 Tip: You can download videos in MP3 (audio only) or MP4 (video) format</p>
+          <p>💡 Tip: Choose 320 kbps for the loudest, highest-quality audio</p>
         </div>
       </div>
     </div>
